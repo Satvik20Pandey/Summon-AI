@@ -3,20 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Summon AI — your coding agents call you, and remember</title>
-  <meta name="description" content="When Claude Code or Codex finishes a task, Summon phones you, takes your spoken instruction, and stores every decision in a FalkorDB graph that every agent shares. Part of the Shravan.ai ecosystem. Made by Satvik Pandey.">
+  <title>Summon AI - Your coding agents call you, and remember</title>
+  <meta name="description" content="When Claude Code, Codex, or Cursor finishes a task, Summon phones you, takes your spoken instruction, and stores every decision in a FalkorDB graph that every agent shares. Built by Shravan AI.">
   <meta name="theme-color" content="#000000">
-  <meta name="author" content="Satvik Pandey">
-  <meta property="og:title" content="Summon AI — your coding agents call you, and remember">
+  <meta name="author" content="Shravan AI">
+  <meta property="og:title" content="Summon AI - Your coding agents call you, and remember">
   <meta property="og:description" content="Phone-in-the-loop for coding agents, with one shared memory in FalkorDB.">
   <meta property="og:type" content="website">
+  <link rel="canonical" href="https://summon.shravan-ai.tech/">
   <link rel="icon" type="image/svg+xml" href="/static/img/logo.svg">
   <link rel="preload" href="/static/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/static/fonts/doto-700-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/css/fonts.css?v=3">
   <link rel="stylesheet" href="/static/css/summon.css?v=3">
-  <script defer src="/static/js/common.js?v=3"></script>
-  <script defer src="/static/js/landing.js?v=3"></script>
+  <script defer src="/static/js/common.js?v=4"></script>
+  <script defer src="/static/js/landing.js?v=4"></script>
 </head>
 <body id="top">
 
@@ -29,7 +30,8 @@
       <a href="#how" class="nav-link">How it works</a>
       <a href="#graph" class="nav-link">Graph</a>
       <a href="#agents" class="nav-link opt">Agents</a>
-      <a href="https://github.com/Satvik20Pandey/Summon-AI" class="nav-link opt" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="/blog" class="nav-link">Blog</a>
+      <a href="https://shravan-ai.tech/tools" class="nav-link opt">Shravan AI</a>
     </nav>
     <a class="pill-dark" href="/lens">
       <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="10" cy="18" r="2.5"/><path d="M8.2 7.1 15.6 7.6M7.2 8.2l2 7.4M16.6 10.1l-4.8 6.2"/></svg>
@@ -45,7 +47,7 @@
     <div class="hero-copy">
       <div class="status-pill anim" style="--d:.05s">
         <span class="dot-live"></span>
-        <span>Part of the <b>Shravan.ai</b> ecosystem</span><span class="pill-more">· built on <b>FalkorDB</b></span>
+        <span>Built by <b>Shravan AI</b></span><span class="pill-more">· powered by <b>FalkorDB</b></span>
       </div>
       <h1 class="headline">
         <span>Your agents</span>
@@ -102,10 +104,10 @@
   </div>
 
   <div class="stats" aria-label="Live memory">
-    <div class="stat anim" style="--d:.7s"><div class="glyph">#</div><div class="val" data-stat="Decision">—</div><div class="lbl">Decisions remembered</div></div>
-    <div class="stat anim" style="--d:.78s"><div class="glyph">~</div><div class="val" data-stat="Call">—</div><div class="lbl">Calls in the graph</div></div>
-    <div class="stat anim" style="--d:.86s"><div class="glyph">&gt;</div><div class="val" data-stat="Instruction">—</div><div class="lbl">Spoken instructions</div></div>
-    <div class="stat anim" style="--d:.94s"><div class="glyph">+</div><div class="val" data-stat="Agent">—</div><div class="lbl">Agents sharing memory</div></div>
+    <div class="stat anim" style="--d:.7s"><div class="glyph">#</div><div class="val" data-stat="Decision">-</div><div class="lbl">Decisions remembered</div></div>
+    <div class="stat anim" style="--d:.78s"><div class="glyph">~</div><div class="val" data-stat="Call">-</div><div class="lbl">Calls in the graph</div></div>
+    <div class="stat anim" style="--d:.86s"><div class="glyph">&gt;</div><div class="val" data-stat="Instruction">-</div><div class="lbl">Spoken instructions</div></div>
+    <div class="stat anim" style="--d:.94s"><div class="glyph">+</div><div class="val" data-stat="Agent">-</div><div class="lbl">Agents sharing memory</div></div>
   </div>
 </section>
 
@@ -114,7 +116,7 @@
   <div class="wrap">
     <div class="eco-row">
       <span class="eco-item"><span class="glyph">*</span> FalkorDB</span>
-      <span class="eco-item"><span class="glyph">~</span> Shravan.ai voice</span>
+      <span class="eco-item"><span class="glyph">~</span> Shravan AI Voice</span>
       <span class="eco-item"><span class="glyph">&gt;</span> Claude Code</span>
       <span class="eco-item"><span class="glyph">&gt;</span> OpenAI Codex</span>
       <span class="eco-item"><span class="glyph">=</span> Model Context Protocol</span>
@@ -172,7 +174,7 @@
   <div class="wrap">
     <div class="split">
       <div class="reveal">
-        <p class="eyebrow">Track 01 · agents that act on connected data</p>
+        <p class="eyebrow">Policy engine · Smart call routing</p>
         <h2>The graph decides<br><em>when your phone rings.</em></h2>
         <p class="lead">Quiet hours you mentioned on an earlier call, how many calls you missed this hour, and how urgent the task is are all read from FalkorDB. The decision is written back as a node, so you can always see why your phone did, or did not, ring.</p>
         <ul class="bullets">
@@ -186,14 +188,14 @@
         <div class="console-body">
           <dl class="kv" id="policy-kv">
             <dt>Local time</dt><dd>23:40 IST</dd>
-            <dt>Quiet hours</dt><dd>22:00 – 09:00 · learned on a call</dd>
+            <dt>Quiet hours</dt><dd>22:00 - 09:00 · learned on a call</dd>
             <dt>Calls this hour</dt><dd>1 of 6</dd>
             <dt>Missed this hour</dt><dd>0</dd>
             <dt>Task priority</dt><dd>normal</dd>
           </dl>
           <div class="verdict retry" id="policy-verdict">
             <span class="act">RETRY_IN</span>
-            <span class="why">quiet hours 22:00–09:00 · will ring at 09:00</span>
+            <span class="why">quiet hours 22:00-09:00 · will ring at 09:00</span>
           </div>
         </div>
       </div>
@@ -221,7 +223,7 @@
 <span class="k">RETURN</span> t, a.name</pre>
       </div>
       <div class="reveal" style="--d:.1s">
-        <p class="eyebrow">Track 02 · agent memory and coordination</p>
+        <p class="eyebrow">Shared graph · Agent memory &amp; coordination</p>
         <h2>Memory as a graph,<br><em>not a pile of transcripts.</em></h2>
         <p class="lead">Provenance is a path. Handoff is a relationship between sessions. A changed mind is a <code>SUPERSEDES</code> edge. These are one-hop and three-hop questions in Cypher, answered in milliseconds by FalkorDB on every agent turn.</p>
         <ul class="bullets">
@@ -243,7 +245,7 @@
       <div class="row reveal" style="--d:.03s"><div class="glyph">&gt;</div><div><h4>Claude Code</h4><p>Stop hook in <code>.claude/settings.json</code> · memory over MCP in <code>.mcp.json</code></p></div><span class="status">Verified end to end</span></div>
       <div class="row reveal" style="--d:.06s"><div class="glyph">&gt;</div><div><h4>OpenAI Codex CLI</h4><p>Stop hook in <code>.codex/hooks.json</code> · <code>codex mcp add summon</code></p></div><span class="status">Verified end to end</span></div>
       <div class="row reveal" style="--d:.09s"><div class="glyph">&gt;</div><div><h4>Cursor</h4><p><code>.cursor/mcp.json</code> · stop hook returns a <code>followup_message</code></p></div><span class="status soon">Supported</span></div>
-      <div class="row reveal" style="--d:.12s"><div class="glyph">~</div><div><h4>Shravan.ai voice</h4><p>Real calls on an Indian number through the public <code>/v1/calls</code> API · signed webhooks</p></div><span class="status">Voice provider</span></div>
+      <div class="row reveal" style="--d:.12s"><div class="glyph">~</div><div><h4>Shravan AI Voice</h4><p>Real calls on an Indian number through the public <code>/v1/calls</code> API · signed webhooks</p></div><span class="status">Voice provider</span></div>
     </div>
   </div>
 </section>
@@ -265,7 +267,7 @@
   <div class="wrap">
     <div class="contact-band reveal">
       <h2>Give your agents a phone line.</h2>
-      <p>Clone it, point it at FalkorDB, and wire any project. Mock mode needs no telephony account; switch to Shravan.ai for real calls.</p>
+      <p>Clone it, point it at FalkorDB, and wire any project. Mock mode needs no telephony account; switch to Shravan AI Voice for real calls.</p>
       <div class="cta-row">
         <a class="btn-white" href="https://github.com/Satvik20Pandey/Summon-AI" target="_blank" rel="noopener noreferrer">Get it on GitHub</a>
         <a class="btn-ghost" href="/lens">Open the Memory Lens</a>
@@ -281,16 +283,16 @@
       <div class="foot-brand">
         <a class="brand" href="#top"><img src="/static/img/logo.svg" alt=""> Summon AI</a>
         <p>Your coding agents call you.<br>And they remember.</p>
-        <a class="maker" href="https://github.com/Satvik20Pandey" target="_blank" rel="noopener noreferrer">Made by Satvik Pandey</a>
+        <a class="maker" href="https://shravan-ai.tech" target="_blank" rel="noopener noreferrer">A Shravan AI Product</a>
       </div>
       <nav class="foot-links" aria-label="Footer">
-        <div><h3>Product</h3><a href="#how">How it works</a><a href="#graph">The graph</a><a href="#agents">Agents</a><a href="/lens">Memory Lens</a></div>
+        <div><h3>Product</h3><a href="#how">How it works</a><a href="#graph">The graph</a><a href="#agents">Agents</a><a href="/lens">Memory Lens</a><a href="/blog">Blog</a></div>
         <div><h3>Build</h3><a href="https://github.com/Satvik20Pandey/Summon-AI" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://github.com/Satvik20Pandey/Summon-AI/blob/main/docs/GRAPH_MODEL.md" target="_blank" rel="noopener noreferrer">Graph model</a><a href="https://github.com/Satvik20Pandey/Summon-AI/blob/main/docs/CYPHER.md" target="_blank" rel="noopener noreferrer">Cypher</a></div>
-        <div><h3>Ecosystem</h3><a href="https://shravan-ai.tech" target="_blank" rel="noopener noreferrer">Shravan.ai</a><a href="https://www.falkordb.com" target="_blank" rel="noopener noreferrer">FalkorDB</a><a href="https://www.wemakedevs.org/hackathons/falkordb" target="_blank" rel="noopener noreferrer">Graph Hacks</a></div>
+        <div><h3>Ecosystem</h3><a href="https://shravan-ai.tech" target="_blank" rel="noopener noreferrer">Shravan AI</a><a href="https://shravan-ai.tech/tools" target="_blank" rel="noopener noreferrer">Shravan Tools</a><a href="https://www.falkordb.com" target="_blank" rel="noopener noreferrer">FalkorDB</a></div>
       </nav>
     </div>
     <div class="foot-bottom">
-      <p class="fine">© 2026 Summon AI · Made by Satvik Pandey · Part of the Shravan.ai ecosystem · MIT</p>
+      <p class="fine">© 2026 Summon AI · Part of Shravan AI · Made in India</p>
       <p class="foot-status"><span aria-hidden="true"></span><span id="foot-status-text">Memory online</span></p>
     </div>
   </div>

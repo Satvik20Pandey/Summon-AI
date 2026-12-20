@@ -1,4 +1,4 @@
-/* Summon AI — shared helpers for the landing page and the Memory Lens.
+/* Summon AI - shared helpers for the landing page and the Memory Lens.
    Everything that came from the graph (transcripts, decisions, names) goes through
    esc() before it touches innerHTML. */
 (function () {
@@ -29,7 +29,7 @@
 
   const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* Dot-grid "signal field" — the ambient background of the Shravan.ai ecosystem.
+  /* Dot-grid "signal field" - the ambient background of the Shravan AI ecosystem.
      energy() returns 0..1 and makes the field swell while someone is speaking. */
   function signalField(canvas, energy) {
     if (!canvas || reduced) return;

@@ -380,7 +380,7 @@
     $("transcript").innerHTML = "";
     $("answer-form").classList.add("hidden");
     setSpeaker("agent", false, "Idle");
-    setSpeaker("caller", false, "—");
+    setSpeaker("caller", false, "-");
     const btn = $("call-btn");
     btn.disabled = true;
     btn.className = "play-btn dark";
@@ -390,7 +390,7 @@
       callPills(null, null);
       $("call-note").textContent = voice === "mock"
         ? "Mock mode: when an agent finishes, Summon rings right here."
-        : "Live mode: Summon calls your phone through Shravan.ai.";
+        : "Live mode: Summon calls your phone through Shravan AI.";
       return;
     }
     $("call-tag-text").textContent = call.sandbox ? "SANDBOX CALL" : call.direction === "inbound" ? "YOU CALLED IN" : "LAST CALL";
@@ -563,7 +563,7 @@
     try {
       const h = await S.api("/api/health");
       voice = h.voice;
-      $("voice-chip").textContent = "voice: " + (h.voice === "shravan" ? "Shravan.ai (live)" : h.voice === "sandbox" ? "Shravan.ai sandbox" : "mock");
+      $("voice-chip").textContent = "voice: " + (h.voice === "shravan" ? "Shravan AI (live)" : h.voice === "sandbox" ? "Shravan AI sandbox" : "mock");
       setConn(!!h.falkordb, h.falkordb ? "FalkorDB connected" : "FalkorDB unreachable");
     } catch (e) {
       setConn(false, "API unreachable");

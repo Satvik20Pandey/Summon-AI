@@ -106,7 +106,7 @@
       });
       $("foot-status-text").textContent = "Memory online · " + Object.values(d.labels).reduce((a, b) => a + b, 0) + " nodes";
     } catch (e) {
-      document.querySelectorAll("[data-stat]").forEach((el) => { el.textContent = "—"; });
+      document.querySelectorAll("[data-stat]").forEach((el) => { el.textContent = "-"; });
       $("foot-status-text").textContent = "Memory offline";
     }
   }
@@ -129,10 +129,10 @@
       if (!cds.length) return;
       const x = cds[0], i = x.inputs || {};
       const rows = [
-        ["Local time", i.local_time || "—"],
-        ["Quiet hours", i.quiet_hours ? i.quiet_hours.replace("-", " – ") + " · learned on a call" : "none set"],
-        ["Calls this hour", (i.calls_last_hour != null ? i.calls_last_hour : "—") + " of " + (i.max_per_hour || 6)],
-        ["Missed this hour", i.failed_last_hour != null ? i.failed_last_hour : "—"],
+        ["Local time", i.local_time || "-"],
+        ["Quiet hours", i.quiet_hours ? i.quiet_hours.replace("-", " - ") + " · learned on a call" : "none set"],
+        ["Calls this hour", (i.calls_last_hour != null ? i.calls_last_hour : "-") + " of " + (i.max_per_hour || 6)],
+        ["Missed this hour", i.failed_last_hour != null ? i.failed_last_hour : "-"],
         ["Task priority", i.task_priority || "normal"],
       ];
       $("policy-kv").innerHTML = rows.map(([k, v]) => "<dt>" + S.esc(k) + "</dt><dd>" + S.esc(v) + "</dd>").join("");

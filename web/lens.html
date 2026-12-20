@@ -3,18 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Memory Lens — Summon AI</title>
+  <title>Memory Lens - Summon AI</title>
   <meta name="description" content="Live view of the FalkorDB memory your coding agents share: tasks, calls, decisions, and the path from every decision back to you.">
   <meta name="theme-color" content="#000000">
-  <meta name="author" content="Satvik Pandey">
+  <meta name="author" content="Shravan AI">
+  <link rel="canonical" href="https://summon.shravan-ai.tech/lens">
   <link rel="icon" type="image/svg+xml" href="/static/img/logo.svg">
   <link rel="preload" href="/static/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/static/fonts/doto-700-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/css/fonts.css?v=3">
   <link rel="stylesheet" href="/static/css/summon.css?v=3">
   <script defer src="/static/vendor/cytoscape-3.30.2.min.js"></script>
-  <script defer src="/static/js/common.js?v=3"></script>
-  <script defer src="/static/js/lens.js?v=3"></script>
+  <script defer src="/static/js/common.js?v=4"></script>
+  <script defer src="/static/js/lens.js?v=4"></script>
 </head>
 <body class="lens-page">
 
@@ -29,7 +30,7 @@
   <div class="right">
     <span class="conn" id="conn"><span class="dot-live off" id="conn-dot"></span><span id="conn-text">Connecting…</span></span>
     <span class="chip" id="voice-chip" title="Voice provider">voice: …</span>
-    <span class="made">Made by <b>Satvik Pandey</b></span>
+    <a class="made" href="https://shravan-ai.tech/tools" target="_blank" rel="noopener noreferrer">By <b>Shravan AI</b></a>
     <a class="small-btn" href="/">Home</a>
   </div>
 </header>
@@ -78,7 +79,7 @@
           </div>
           <div id="sp-caller" class="speaker caller">
             <div class="speaker-name"><span class="avatar">Y</span> You</div>
-            <div class="speaker-state" id="st-caller">—</div>
+            <div class="speaker-state" id="st-caller">-</div>
             <div class="wave" id="wv-caller"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
           </div>
         </div>

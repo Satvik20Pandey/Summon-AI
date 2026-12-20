@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>My coding agents call me now, and they remember what I said - Summon AI</title>
+  <meta name="description" content="How I put a phone call and a FalkorDB graph inside the loop of Claude Code and Codex: the architecture, the graph model, the Cypher, the failures, and the numbers.">
+  <meta name="author" content="Satvik Pandey">
+  <meta name="theme-color" content="#000000">
+  <meta property="og:title" content="My coding agents call me now, and they remember what I said">
+  <meta property="og:description" content="Phone-in-the-loop for coding agents with one shared memory in FalkorDB. Architecture, graph model, Cypher, failures, numbers.">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="https://summon.shravan-ai.tech/static/img/lens-provenance.png">
+  <link rel="canonical" href="https://summon.shravan-ai.tech/blog">
+  <link rel="icon" type="image/svg+xml" href="/static/img/logo.svg">
+  <link rel="preload" href="/static/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/doto-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/css/fonts.css?v=3">
+  <link rel="stylesheet" href="/static/css/summon.css?v=3">
+  <style>
+    .post { max-width: 760px; margin: 0 auto; padding: clamp(110px, 15vh, 150px) clamp(16px, 4vw, 40px) 60px; }
+    .post .eyebrow { margin-bottom: 14px; }
+    .post h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(30px, 5vw, 50px); line-height: 1.06; letter-spacing: -0.02em; margin: 0 0 18px; text-wrap: balance; }
+    .byline { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 14px; margin-bottom: 34px; flex-wrap: wrap; }
+    .byline .who { display: inline-flex; align-items: center; gap: 9px; color: #e8e8e8; font-weight: 500; }
+    .byline .who i { width: 28px; height: 28px; border-radius: 50%; background: #fff; color: #000; display: grid; place-items: center; font-size: 12px; font-weight: 700; font-style: normal; }
+    .lede { font-size: clamp(17px, 1.4vw, 19px); line-height: 1.6; color: #d6d6d6; margin: 0 0 30px; }
+    .post h2 { font-weight: 300; font-size: clamp(26px, 3vw, 34px); letter-spacing: -0.03em; line-height: 1.12; margin: 54px 0 14px; text-wrap: balance; }
+    .post h3 { font-weight: 500; font-size: 19px; letter-spacing: -0.01em; margin: 32px 0 10px; }
+    .post p, .post li { font-size: 16.5px; line-height: 1.7; color: var(--text-2); }
+    .post p { margin: 0 0 18px; }
+    .post ul, .post ol { padding-left: 22px; margin: 0 0 18px; }
+    .post li { margin: 6px 0; }
+    .post strong { color: #fff; font-weight: 600; }
+    .post a { color: #fff; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255,255,255,0.35); }
+    .post a:hover { text-decoration-color: #fff; }
+    .post code { font-family: var(--font-mono); font-size: 0.9em; background: #151517; border: 1px solid var(--hair); padding: 1px 6px; border-radius: 6px; color: #e6e6e6; }
+    .post pre { margin: 18px 0 24px; padding: 18px 20px; border-radius: 16px; background: var(--surface); border: 1px solid var(--hair-strong); overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.65; color: #d4d4d4; }
+    .post pre code { background: none; border: 0; padding: 0; font-size: inherit; color: inherit; }
+    .post pre .k { color: #fff; font-weight: 600; } .post pre .l { color: var(--live); } .post pre .r { color: var(--blue); } .post pre .c { color: #6b6b6b; } .post pre .p { color: var(--amber); } .post pre .s { color: #f0c987; }
+    figure { margin: 26px 0 30px; }
+    figure img, figure svg { width: 100%; height: auto; border-radius: 16px; border: 1px solid var(--hair-strong); background: var(--surface); display: block; }
+    figure svg { padding: 10px; }
+    figcaption { color: var(--muted); font-size: 13px; margin-top: 10px; line-height: 1.5; }
+    .callout { border: 1px solid var(--hair-strong); border-left: 3px solid var(--live); border-radius: 12px; padding: 14px 18px; margin: 22px 0; background: #0d0d0e; }
+    .callout p { margin: 0; font-size: 15px; }
+    .callout.warn { border-left-color: var(--amber); }
+    table.t { width: 100%; border-collapse: collapse; margin: 18px 0 26px; font-size: 14.5px; }
+    table.t th, table.t td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--hair); vertical-align: top; }
+    table.t th { color: var(--muted); font-weight: 500; font-size: 12.5px; letter-spacing: 0.06em; text-transform: uppercase; }
+    table.t td { color: #e4e4e4; }
+    table.t td.n { font-variant-numeric: tabular-nums; text-align: right; }
+    .cta-band { margin: 54px 0 0; padding: 28px 26px; border-radius: var(--radius-lg); border: 1px solid var(--hair); background: var(--surface); position: relative; overflow: hidden; }
+    .cta-band::before { content: ""; position: absolute; right: -140px; top: -140px; width: 320px; height: 320px; border-radius: 50%; background: var(--blob); filter: blur(80px); opacity: .4; }
+    .cta-band > * { position: relative; }
+    .cta-band h3 { margin: 0 0 8px; font-family: var(--font-display); font-size: 24px; }
+    .cta-band p { margin: 0 0 16px; }
+    .cta-band .cta-row { margin-top: 0; }
+    .diagram text { font-family: Inter, system-ui, sans-serif; fill: #e8e8e8; }
+    .diagram .mono { font-family: ui-monospace, Menlo, Consolas, monospace; }
+    .diagram .dim { fill: #8e8e8e; }
+    .diagram .box { fill: #111113; stroke: rgba(255,255,255,0.18); stroke-width: 1; }
+    .diagram .arrow { stroke: rgba(255,255,255,0.45); stroke-width: 1.4; fill: none; marker-end: url(#ah); }
+    .diagram .arrow.hot { stroke: #60a5fa; stroke-width: 2; }
+    @media (max-width: 720px) { .post pre { font-size: 12px; } }
+  </style>
+</head>
+<body>
+
+<header class="hdr" id="hdr">
+  <div class="hdr-row">
+    <a href="/" class="logo-btn" aria-label="Summon AI home"><img src="/static/img/logo.svg" alt="" width="48" height="48"></a>
+    <nav class="nav-pill" aria-label="Primary">
+      <a href="/" class="nav-link">Home</a>
+      <a href="/blog" class="nav-link active">Blog</a>
+      <a href="/lens" class="nav-link">Memory Lens</a>
+      <a href="https://github.com/Satvik20Pandey/Summon-AI" class="nav-link opt" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </nav>
+    <a class="pill-dark" href="/lens"><span class="lbl">Open the Lens</span></a>
+  </div>
+</header>
+
+<article class="post">
+  <p class="eyebrow">Engineering · FalkorDB · Voice agents · October 2026</p>
+  <h1>My coding agents call me now, and they remember what I said.</h1>
+  <div class="byline">
+    <span class="who"><i>SP</i> Satvik Pandey</span>
+    <span>·</span><span>Founder, Shravan AI</span>
+    <span>·</span><span>14 min read</span>
+  </div>
+
+  <p class="lede">Every developer who works with coding agents knows the shape of the problem. You give Claude Code a task, you walk away, and twenty minutes later you come back to a terminal that has been waiting since minute four. It finished, or it had one question, and it sat there. The notification was never the hard part. The hard part is what happens to the answer you give, and whether the <em>next</em> agent ever hears it.</p>
+
+  <p>I run <a href="https://shravan-ai.tech" target="_blank" rel="noopener noreferrer">Shravan AI</a>, an Applied AI company building voice agents, workflow automation, and developer tools. So my first instinct was the obvious one: the agent should <strong>call me</strong>. Read me the summary, ask the one question it actually needs answered, take my instruction, and carry on. That part took an afternoon, and it has been done before by others.</p>
+
+  <p>The interesting problem turned out to be memory. When I tell an agent on the phone "keep the old login route backward compatible", that is a decision about the project. It has to still be true tomorrow when a different agent, say Codex in a fresh session, touches the same code. Today that sentence would die in a transcript nobody reads, or in one agent's context window. This post is about <strong>Summon AI</strong>: a phone line for coding agents, with one shared memory in FalkorDB that every agent reads, and a path from every decision back to the call where I made it.</p>
+
+  <h2>What it does, in one loop</h2>
+
+  <figure>
+    <svg class="diagram" viewBox="0 0 760 330" role="img" aria-label="Sequence: agent stops, Summon calls the developer, the answer goes to FalkorDB and back to the agent">
+      <defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="rgba(255,255,255,0.6)"/></marker></defs>
+      <g font-size="12.5">
+        <rect class="box" x="20" y="20" width="150" height="46" rx="12"/><text x="95" y="48" text-anchor="middle">Claude Code / Codex</text>
+        <rect class="box" x="305" y="20" width="150" height="46" rx="12"/><text x="380" y="48" text-anchor="middle">Summon API</text>
+        <rect class="box" x="590" y="20" width="150" height="46" rx="12"/><text x="665" y="48" text-anchor="middle">You, on the phone</text>
+        <line x1="95" y1="66" x2="95" y2="310" stroke="rgba(255,255,255,0.12)"/>
+        <line x1="380" y1="66" x2="380" y2="310" stroke="rgba(255,255,255,0.12)"/>
+        <line x1="665" y1="66" x2="665" y2="310" stroke="rgba(255,255,255,0.12)"/>
+        <path class="arrow" d="M100 96 H372"/><text x="236" y="90" text-anchor="middle" class="dim">Stop hook: summary + open question</text>
+        <rect x="330" y="112" width="100" height="26" rx="8" fill="#1e3a8a" opacity=".55"/><text x="380" y="129" text-anchor="middle" font-size="11.5">should_call()?</text>
+        <path class="arrow" d="M386 158 H657"/><text x="521" y="152" text-anchor="middle" class="dim">rings via Shravan AI, reads summary, asks</text>
+        <path class="arrow hot" d="M659 196 H388"/><text x="521" y="190" text-anchor="middle" fill="#cfe3ff">"Yes, a real 404 everywhere. Also fix GET."</text>
+        <rect x="318" y="212" width="124" height="26" rx="8" fill="#14532d" opacity=".7"/><text x="380" y="229" text-anchor="middle" font-size="11.5">curator → FalkorDB</text>
+        <path class="arrow hot" d="M374 258 H103"/><text x="236" y="252" text-anchor="middle" fill="#cfe3ff">{"decision":"block","reason": your words}</text>
+        <text x="95" y="292" text-anchor="middle" class="dim">agent continues with your instruction</text>
+      </g>
+    </svg>
+    <figcaption>The loop. The agent's own Stop hook hands Summon the summary; the graph decides whether to ring; your spoken answer comes back as the agent's next prompt, and lands in FalkorDB on the way.</figcaption>
+  </figure>
+
+  <ol>
+    <li><strong>Finish.</strong> Claude Code or Codex stops. Its Stop hook runs <code>summon hook claude</code> with the session id and the agent's final message.</li>
+    <li><strong>Decide.</strong> The API reads the graph: quiet hours I mentioned on a previous call, how many calls I missed this hour, how urgent the task is. It writes its verdict back as a <code>CallDecision</code> node, then dials, retries later, or skips.</li>
+    <li><strong>Call.</strong> Shravan AI places the call. The agent reads a condensed summary (phone calls have a hard budget: four spoken chunks of 200 characters), asks up to three questions, and asks what to do next.</li>
+    <li><strong>Remember.</strong> A curator reads the finished transcript and writes answers, instructions, decisions and preferences to FalkorDB, each with an edge to this call.</li>
+    <li><strong>Continue.</strong> The hook returns <code>{"decision":"block","reason":"…your words…"}</code>. That is the agents' own protocol for "keep going with this", so the spoken instruction becomes the next prompt with no custom runtime.</li>
+  </ol>
+
+  <p>The thing I did not expect to matter most: step 5 means there is <strong>nothing to install in the agent</strong>. Claude Code and Codex both expose a Stop hook with this exact contract, and Cursor has a sibling (<code>followup_message</code>). Summon is a tiny program that reads JSON on stdin and prints JSON on stdout.</p>
+
+  <h2>Why a graph, and not a table of transcripts</h2>
+
+  <p>I started by writing down the questions an agent actually asks before it starts work. Not "what is the transcript of call 42", but:</p>
+  <ul>
+    <li>What did the developer decide about this project, and when?</li>
+    <li>What did the <em>other</em> agents do while I was away?</li>
+    <li>Where did this rule come from, and can I trust it?</li>
+    <li>Did the developer change their mind since?</li>
+    <li>Should I ring them right now?</li>
+  </ul>
+  <p>Every one of those is a question about relationships: between a sentence and the call it was said on, between a call and the task the agent was doing, between two sessions run by different agents. In a relational store each is a join table I would have to design up front. In a graph each is an edge I add when the product needs it. That is the honest reason I reached for FalkorDB: the fifth edge type I added (<code>READ</code>, "which agent has consumed this decision") would have been a schema migration anywhere else and was one <code>MERGE</code> here.</p>
+
+  <figure>
+    <svg class="diagram" viewBox="0 0 760 390" role="img" aria-label="Graph model: Developer, Agent, Session, Task, Call, Decision, Instruction, Preference and their edges">
+      <g font-size="12">
+        <circle cx="390" cy="60" r="26" fill="#fff"/><text x="390" y="64" text-anchor="middle" fill="#000" font-weight="600">You</text>
+        <rect class="box" x="300" y="150" width="180" height="40" rx="10" stroke="#60a5fa"/><text x="390" y="175" text-anchor="middle">Call <tspan class="dim mono" font-size="10.5">{at, transcript, status}</tspan></text>
+        <path class="arrow" d="M390 150 V90"/><text x="402" y="124" class="dim mono" font-size="10.5">WITH</text>
+        <rect class="box" x="40" y="150" width="170" height="40" rx="10" stroke="#4ade80"/><text x="125" y="175" text-anchor="middle">Decision</text>
+        <path class="arrow" d="M210 170 H296"/><text x="253" y="162" text-anchor="middle" class="dim mono" font-size="10.5">MADE_IN</text>
+        <rect class="box" x="40" y="230" width="170" height="40" rx="10" stroke="#4ade80" stroke-dasharray="4 3"/><text x="125" y="255" text-anchor="middle" class="dim">older Decision</text>
+        <path class="arrow" d="M125 190 V226"/><text x="137" y="213" class="dim mono" font-size="10.5">SUPERSEDES</text>
+        <rect class="box" x="560" y="150" width="170" height="40" rx="10" stroke="#fbbf24"/><text x="645" y="175" text-anchor="middle">Instruction</text>
+        <path class="arrow" d="M560 170 H484"/><text x="522" y="162" text-anchor="middle" class="dim mono" font-size="10.5">GIVEN_IN</text>
+        <rect class="box" x="560" y="60" width="170" height="40" rx="10" stroke="#fb923c"/><text x="645" y="85" text-anchor="middle">Preference</text>
+        <path class="arrow" d="M560 80 H420"/><text x="490" y="72" text-anchor="middle" class="dim mono" font-size="10.5">OF</text>
+        <rect class="box" x="300" y="240" width="180" height="40" rx="10"/><text x="390" y="265" text-anchor="middle">Task</text>
+        <path class="arrow" d="M390 240 V194"/><text x="402" y="220" class="dim mono" font-size="10.5">ABOUT</text>
+        <path class="arrow" d="M560 190 L470 240"/><text x="530" y="222" class="dim mono" font-size="10.5">EXECUTED_AS</text>
+        <rect class="box" x="300" y="320" width="180" height="40" rx="10"/><text x="390" y="345" text-anchor="middle">Session</text>
+        <path class="arrow" d="M390 320 V284"/><text x="402" y="305" class="dim mono" font-size="10.5">IN</text>
+        <rect class="box" x="560" y="320" width="170" height="40" rx="10" stroke="#e5e5e5"/><text x="645" y="345" text-anchor="middle">Agent <tspan class="dim">claude-code · codex</tspan></text>
+        <path class="arrow" d="M480 340 H556"/><text x="518" y="332" text-anchor="middle" class="dim mono" font-size="10.5">RUN_BY</text>
+        <path class="arrow" d="M600 320 C 520 260, 300 260, 210 180"/><text x="330" y="215" text-anchor="middle" class="dim mono" font-size="10.5">READ {at}</text>
+        <rect class="box" x="40" y="320" width="170" height="40" rx="10"/><text x="125" y="345" text-anchor="middle">Project</text>
+        <path class="arrow" d="M300 340 H214"/><text x="257" y="332" text-anchor="middle" class="dim mono" font-size="10.5">ON</text>
+      </g>
+    </svg>
+    <figcaption>The graph model, one graph per developer. Every fact that came out of a phone call points at that call; a changed mind is a <code>SUPERSEDES</code> edge; every recall leaves a <code>READ</code> edge.</figcaption>
+  </figure>
+
+  <h3>Provenance is a path</h3>
+  <p>"Where did this rule come from?" is the query I care about most, because it is what makes an agent's behaviour explainable to the person it is working for. It is three hops:</p>
+<pre><code><span class="c">// where did this rule come from, and who was running when I said it?</span>
+<span class="k">MATCH</span> (n {id: <span class="p">$id</span>})
+<span class="k">OPTIONAL MATCH</span> (n)-[:<span class="r">MADE_IN</span>|<span class="r">GIVEN_IN</span>|<span class="r">LEARNED_IN</span>]->(c:<span class="l">Call</span>)
+<span class="k">OPTIONAL MATCH</span> (c)-[:<span class="r">ABOUT</span>]->(t:<span class="l">Task</span>)-[:<span class="r">IN</span>]->(:<span class="l">Session</span>)-[:<span class="r">RUN_BY</span>]->(a:<span class="l">Agent</span>)
+<span class="k">OPTIONAL MATCH</span> (n)-[:<span class="r">SUPERSEDES</span>]->(old)
+<span class="k">RETURN</span> n, c.at, t.title, a.name, old
+
+<span class="c">// the path the UI highlights</span>
+<span class="k">MATCH</span> (n {id: <span class="p">$id</span>}), (d:<span class="l">Developer</span>)
+<span class="k">WITH</span> shortestPath((n)-[*..4]->(d)) <span class="k">AS</span> p
+<span class="k">WHERE</span> p <span class="k">IS NOT NULL</span>
+<span class="k">RETURN</span> [x <span class="k">IN</span> nodes(p) | coalesce(x.id, x.name)]</code></pre>
+
+  <figure>
+    <img src="/static/img/lens-provenance.png" alt="Memory Lens: a decision node is selected; the path Decision → Call → Satvik is highlighted and the side panel shows when it was said, which agent was running and which agents have read it since" loading="lazy">
+    <figcaption>The Memory Lens, live. Click a decision and the path back to the call and to me lights up. The panel shows when I said it, that Claude Code was running, and that Codex has read it since.</figcaption>
+  </figure>
+
+  <h3>Handoff is a relationship between sessions</h3>
+  <p>The second query is what a fresh agent runs before it touches anything: "what did anyone else do here since my last session?" It only works because sessions are nodes attached to agents, not a column on a task.</p>
+<pre><code><span class="k">MATCH</span> (t:<span class="l">Task</span>)-[:<span class="r">IN</span>]->(s:<span class="l">Session</span>)-[:<span class="r">ON</span>]->(:<span class="l">Project</span> {id: <span class="p">$pid</span>}),
+      (s)-[:<span class="r">RUN_BY</span>]->(a:<span class="l">Agent</span>)
+<span class="k">WHERE</span> a.name &lt;&gt; <span class="p">$me</span> <span class="k">AND</span> t.done_ts &gt;= <span class="p">$since</span>
+<span class="k">RETURN</span> t, a.name <span class="k">ORDER BY</span> t.done_ts <span class="k">DESC</span>
+
+<span class="c">// and the agent records that it read them</span>
+<span class="k">MERGE</span> (a:<span class="l">Agent</span> {name: <span class="p">$agent</span>})
+<span class="k">WITH</span> a <span class="k">UNWIND</span> <span class="p">$ids</span> <span class="k">AS</span> nid
+<span class="k">MATCH</span> (n) <span class="k">WHERE</span> n.id = nid
+<span class="k">MERGE</span> (a)-[r:<span class="r">READ</span>]->(n) <span class="k">SET</span> r.at = <span class="p">$now</span></code></pre>
+
+  <h3>A changed mind keeps its history</h3>
+  <p>Memory that "updates" by overwriting is memory that cannot explain itself. A new decision on the same topic closes the old one and links to it. Both stay answerable: <em>current</em> is <code>until IS NULL</code>, history is the chain.</p>
+<pre><code><span class="k">MATCH</span> (old:<span class="l">Decision</span> {topic: <span class="p">$topic</span>})-[:<span class="r">APPLIES_TO</span>]->(p:<span class="l">Project</span> {id: <span class="p">$pid</span>})
+<span class="k">WHERE</span> old.id &lt;&gt; <span class="p">$new</span> <span class="k">AND</span> old.until_ts <span class="k">IS NULL</span>
+<span class="k">SET</span> old.until_ts = <span class="p">$ts</span>
+<span class="k">WITH</span> old <span class="k">MATCH</span> (d:<span class="l">Decision</span> {id: <span class="p">$new</span>})
+<span class="k">MERGE</span> (d)-[:<span class="r">SUPERSEDES</span>]->(old)</code></pre>
+
+  <h3>The graph decides whether to ring</h3>
+  <p>This is the part that moved Summon from "memory" to "an agent that acts on connected data". If I once said "don't call me before 9", that became a <code>Preference</code> node with an edge to the call I said it on. The call policy reads it, together with the calls I missed in the last hour and the task's priority, and writes its decision back as a node with the reason, so the UI can always answer "why did my phone (not) ring?".</p>
+<pre><code><span class="c">// inputs: quiet hours learned on a call, misses in the last hour</span>
+<span class="k">MATCH</span> (p:<span class="l">Preference</span> {key: <span class="s">'quiet_hours'</span>})-[:<span class="r">OF</span>]->(:<span class="l">Developer</span> {id: <span class="p">$dev</span>})
+<span class="k">WHERE</span> p.until_ts <span class="k">IS NULL RETURN</span> p.value
+
+<span class="k">MATCH</span> (c:<span class="l">Call</span>)-[:<span class="r">WITH</span>]->(:<span class="l">Developer</span> {id: <span class="p">$dev</span>})
+<span class="k">WHERE</span> c.ts &gt;= <span class="p">$since</span> <span class="k">AND</span> c.direction = <span class="s">'outbound'</span>
+<span class="k">RETURN</span> count(c), sum(<span class="k">CASE WHEN</span> c.status = <span class="s">'failed'</span> <span class="k">THEN</span> 1 <span class="k">ELSE</span> 0 <span class="k">END</span>)
+
+<span class="c">// output: the verdict, kept</span>
+<span class="k">CREATE</span> (x:<span class="l">CallDecision</span> {action: <span class="p">$action</span>, reason: <span class="p">$reason</span>, inputs: <span class="p">$inputs</span>})
+<span class="k">CREATE</span> (x)-[:<span class="r">FOR</span>]->(t)</code></pre>
+  <p>The policy itself is thirty lines of Python on top: over the hourly cap → skip; inside quiet hours and not urgent → retry when they end; two misses in an hour → back off thirty minutes; otherwise call.</p>
+
+  <h2>The moment it clicked</h2>
+  <p>The test that convinced me was not the phone call. It was this sequence, which I ran for real against the production deployment:</p>
+  <ol>
+    <li>Claude Code finished adding a <code>DELETE /items</code> route and asked whether it should return a 404 instead of a 200 with an error body.</li>
+    <li>I answered: "Yes, a real 404 everywhere in this API, and change <code>GET /items</code> the same way."</li>
+    <li>Claude did it. Eight tests green. The Stop hook fired a second time and linked the follow-up task to the instruction (<code>EXECUTED_AS</code>).</li>
+    <li>I opened a <strong>fresh Codex session</strong> and asked how a new route that can miss should respond, and where that rule came from.</li>
+  </ol>
+  <p>Codex called <code>summon_recall</code> over MCP and answered with my sentence, the call id, the time I said it, and the fact that Claude Code was the agent running at the time. Then the Memory Lens showed a new edge: <em>Codex READ that decision</em>. Two agents, two vendors, one memory, with me in it.</p>
+
+  <figure>
+    <img src="/static/img/landing.png" alt="Summon AI landing page: the call card replays the latest real call stored in FalkorDB" loading="lazy">
+    <figcaption>The landing page replays the latest real call from the graph. It is the same design language as the rest of the Shravan AI ecosystem.</figcaption>
+  </figure>
+
+  <h2>Architecture</h2>
+
+  <figure>
+    <svg class="diagram" viewBox="0 0 760 300" role="img" aria-label="Architecture: hooks and MCP on the laptop talk to the Summon API, which talks to FalkorDB and to Shravan AI, which rings the phone">
+      <g font-size="12">
+        <rect class="box" x="20" y="30" width="220" height="240" rx="16" stroke-dasharray="5 4"/><text x="130" y="52" text-anchor="middle" class="dim">your laptop</text>
+        <rect class="box" x="40" y="70" width="180" height="40" rx="10"/><text x="130" y="95" text-anchor="middle">Claude Code · Codex · Cursor</text>
+        <rect class="box" x="40" y="130" width="180" height="40" rx="10"/><text x="130" y="155" text-anchor="middle">Stop hooks  ·  MCP server</text>
+        <rect class="box" x="40" y="190" width="180" height="40" rx="10"/><text x="130" y="215" text-anchor="middle">inbox daemon</text>
+        <path class="arrow" d="M130 110 V126"/><path class="arrow" d="M130 170 V186"/>
+        <rect class="box" x="320" y="30" width="200" height="240" rx="16" stroke-dasharray="5 4"/><text x="420" y="52" text-anchor="middle" class="dim">Hetzner · behind Traefik</text>
+        <rect class="box" x="340" y="70" width="160" height="60" rx="10"/><text x="420" y="95" text-anchor="middle">Summon API</text><text x="420" y="113" text-anchor="middle" class="dim" font-size="10.5">FastAPI · curator · policy · SSE</text>
+        <rect class="box" x="340" y="190" width="160" height="50" rx="10" stroke="#60a5fa"/><text x="420" y="212" text-anchor="middle">FalkorDB</text><text x="420" y="228" text-anchor="middle" class="dim" font-size="10.5">one graph per developer</text>
+        <path class="arrow" d="M420 130 V186"/>
+        <path class="arrow" d="M240 150 C 290 150, 290 100, 336 100"/><text x="285" y="92" text-anchor="middle" class="dim" font-size="10.5">HTTPS + token</text>
+        <rect class="box" x="600" y="70" width="140" height="60" rx="10"/><text x="670" y="95" text-anchor="middle">Shravan AI</text><text x="670" y="113" text-anchor="middle" class="dim" font-size="10.5">public /v1 API · Plivo</text>
+        <path class="arrow" d="M500 92 H596"/><text x="548" y="84" text-anchor="middle" class="dim" font-size="10.5">POST /v1/calls</text>
+        <path class="arrow" d="M596 112 H504"/><text x="550" y="128" text-anchor="middle" class="dim" font-size="10.5">signed webhooks</text>
+        <rect class="box" x="620" y="190" width="100" height="50" rx="10" stroke="#4ade80"/><text x="670" y="220" text-anchor="middle">your phone</text>
+        <path class="arrow" d="M670 130 V186"/>
+      </g>
+    </svg>
+    <figcaption>Summon is small on purpose: hooks and an MCP server on the laptop, one FastAPI service and FalkorDB on the server, and a voice provider reached only through its public API.</figcaption>
+  </figure>
+
+  <p>Three choices that paid off:</p>
+  <ul>
+    <li><strong>The graph is the source of truth, even for in-flight state.</strong> A call's status lives on its <code>Call</code> node. The hook long-polls the API, which re-reads that node on every tick. If the service restarts mid-call, nothing is lost, and a lost server-sent event costs at most one poll interval.</li>
+    <li><strong>The laptop never holds provider secrets.</strong> Hooks and the MCP server talk to the API with one bearer token. The Shravan AI key, the webhook secret and the LLM key live only on the server.</li>
+    <li><strong>A mock voice mode that is the real code path.</strong> <code>SUMMON_VOICE=mock</code> turns the phone into a panel in the Lens; the transcript it produces has the same shape as the provider's, so the curator and the graph code are identical. Anyone can run the whole loop with zero accounts, and I tested the loop a hundred times without spending a rupee.</li>
+  </ul>
+
+  <h2>Things that went wrong, and what they taught me</h2>
+
+  <h3>Phones fragment speech</h3>
+  <p>A voice agent ends your turn after roughly 400 ms of silence. Say "Add a metrics counter for 429s. And do not call me before 9 am." with a natural pause, and the provider routes it as two turns, possibly at two different nodes of the conversation flow. Per-turn capture is therefore unreliable by construction. Summon never trusts it: a <strong>curator</strong> reads the whole transcript after the call and extracts structured facts in one pass.</p>
+<pre><code><span class="c"># real output from the production curator (gpt-oss-120b on Groq), given that transcript</span>
+answers:      [{question_id: "t:q1", text: "Yes, same limit on refresh. And never rate-limit /health."}]
+instructions: ["Add a metrics counter for 429s"]
+decisions:    [{text: "never rate-limit /health", topic: "health_rate_limit", applies_to: "/health"}]
+preferences:  [{key: "quiet_hours", value: "00:00-09:00"}]</code></pre>
+  <p>When no LLM key is configured, a heuristic fallback maps turns by the node they were spoken at, so the mock mode still works offline. The LLM one is better; the fallback is honest.</p>
+
+  <h3>Webhooks arrive twice</h3>
+  <p>Any provider with retries will eventually deliver the same event twice, and Shravan AI retries eight times over six hours. Every graph write in Summon is a <code>MERGE</code> on a stable id, and every webhook passes a gate before anything else happens:</p>
+<pre><code><span class="k">MERGE</span> (e:<span class="l">Event</span> {id: <span class="p">$id</span>})
+<span class="k">ON CREATE SET</span> e.fresh = true
+<span class="k">ON MATCH SET</span> e.fresh = false
+<span class="k">RETURN</span> e.fresh</code></pre>
+  <p>A redelivery returns <code>false</code> and is ignored. One call, one set of facts, regardless of how many times the message shows up. The signature check (<code>HMAC-SHA256</code> over <code>t.body</code>, 300-second tolerance, two secrets accepted during rotation) sits in front of that.</p>
+
+  <h3>Hooks must never break the agent</h3>
+  <p>A Stop hook that crashes, hangs or loops is worse than no hook. Summon's hook exits quietly on empty input, on an unreachable API and on any exception; it guards <code>stop_hook_active</code> so it never re-fires on its own continuation; it keeps exactly one <code>Call</code> per task id (another <code>MERGE</code>); and it has a hard budget below the agent's hook timeout. A per-developer cap of six calls an hour means a runaway agent cannot drain a wallet.</p>
+
+  <h3>Sandbox transcripts are not conversations</h3>
+  <p>Shravan AI's test mode answers every call in four seconds with a canned transcript, which is perfect for testing webhooks and awful if it ends up on your landing page as "the last call". Calls answered by the sandbox are now flagged on the <code>Call</code> node and kept out of the replay unless you ask for them. Small thing; it would have confused anyone who opened the site.</p>
+
+  <h3>FalkorDB specifics I hit</h3>
+  <ul>
+    <li><code>shortestPath()</code> must sit in a <code>WITH</code> or <code>RETURN</code>, not inside <code>MATCH</code>, and only directed traversals are supported. That is why every provenance edge in the model points <em>toward</em> the call and the developer.</li>
+    <li><code>CREATE INDEX</code> and <code>db.idx.fulltext.createNodeIndex</code> raise when the index exists; schema setup wraps each statement.</li>
+    <li>Docker Desktop died on my machine on day one. The <code>falkordblite</code> wheel ships a complete FalkorDB server, so I ran it inside WSL on a spare port and never looked back. <code>MERGE … ON CREATE SET … ON MATCH SET</code> and parameterised queries behaved exactly as the docs say.</li>
+  </ul>
+
+  <h2>Numbers</h2>
+  <p>FalkorDB sits inside every agent turn, so the question "is a graph read cheap enough to run before every task?" had to have a measured answer. These are from this project's own graph (about 40 nodes), 200 runs each, Windows client to FalkorDB in WSL:</p>
+  <table class="t">
+    <thead><tr><th>Read</th><th>Queries</th><th>p50</th><th>p95</th></tr></thead>
+    <tbody>
+      <tr><td>one hop (Decision → Call)</td><td class="n">1</td><td class="n">2.0 ms</td><td class="n">2.5 ms</td></tr>
+      <tr><td>provenance()</td><td class="n">3</td><td class="n">6.0 ms</td><td class="n">8.6 ms</td></tr>
+      <tr><td>recall() full-text</td><td class="n">3</td><td class="n">5.8 ms</td><td class="n">7.2 ms</td></tr>
+      <tr><td>handoff()</td><td class="n">3</td><td class="n">11.3 ms</td><td class="n">13.9 ms</td></tr>
+      <tr><td>brief(), what an agent reads before it starts</td><td class="n">5</td><td class="n">14.6 ms</td><td class="n">22.3 ms</td></tr>
+    </tbody>
+  </table>
+  <p>Fifteen milliseconds for a full briefing is noise next to a single LLM turn. Memory costs the agent nothing it would notice, which is the only reason it is acceptable to run it on every turn.</p>
+
+  <h2>Production, honestly</h2>
+  <p>Summon runs on the same Hetzner box as Shravan AI, as a plain Docker Compose stack behind the Traefik proxy that Coolify manages there: FalkorDB with a password and a volume, the API with a health check, Let's Encrypt via Traefik labels. Deploying was an SSH session and one <code>docker compose up --build</code>. Shravan AI's developer keys for Summon were minted the way any customer's are; the two conversation flows and the webhook were registered through the public API with <code>summon setup</code>. Then the checks that matter: a sandbox call placed from the live server came back through two signed webhooks and was analysed; a real Claude Code run on my laptop, wired to the live server, placed a call, got the answer and continued; a fresh Codex session recalled the decision with its call id. Twenty-eight automated tests cover the graph queries, the signature maths, idempotency, the curator and the whole mock loop over HTTP.</p>
+
+  <div class="callout">
+    <p><strong>What I would tell someone building agent memory today:</strong> store the <em>provenance</em>, not just the fact. The fact is "return 404 everywhere". The memory is "the developer said that on the call at 18:36 while Claude Code was adding DELETE, and Codex has read it since". The second one is what makes an agent trustworthy, and it is a graph whether you call it one or not.</p>
+  </div>
+
+  <h2>What is next</h2>
+  <ul>
+    <li><strong>Inbound summoning.</strong> The inbound flow exists and is tested in mock mode: you phone the number, dictate a task, a daemon runs it with Claude or Codex in the folder you chose, and the Stop hook calls you back. Switching the production line over is one command; I kept it off until the demo is recorded.</li>
+    <li><strong>Vector recall.</strong> FalkorDB has native vector indexes; full-text has been enough so far, and I would rather add embeddings when a real query needs them than because they are available.</li>
+    <li><strong>Teams.</strong> One graph per developer today. The model already has the edges for "who decided" and "who read"; a team graph is mostly a question of who is allowed to be called.</li>
+  </ul>
+
+  <div class="cta-band">
+    <h3>Try it</h3>
+    <p>The code, the graph model and every Cypher query are public. Clone it, start FalkorDB, run <code>summon init</code> in a project, and let your agent call you. Mock mode needs no telephony account at all.</p>
+    <div class="cta-row">
+      <a class="btn-white" href="https://github.com/Satvik20Pandey/Summon-AI" target="_blank" rel="noopener noreferrer">Summon AI on GitHub</a>
+      <a class="btn-ghost" href="/lens">Open the live Memory Lens</a>
+    </div>
+  </div>
+
+  <p style="margin-top:40px;color:var(--muted);font-size:14px">Summon AI is built by <a href="https://shravan-ai.tech" target="_blank" rel="noopener noreferrer">Shravan AI</a> using the public Shravan Voice API and FalkorDB.</p>
+</article>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-bottom" style="margin-top:0;border-top:0;padding-top:0">
+      <p class="fine">© 2026 Summon AI · Part of Shravan AI · Made in India</p>
+      <p class="foot-status"><span aria-hidden="true"></span><a href="/" style="color:inherit">summon.shravan-ai.tech</a></p>
+    </div>
+  </div>
+</footer>
+<script defer src="/static/js/common.js?v=3"></script>
+<script>document.addEventListener("DOMContentLoaded", () => { window.Summon.headerBehaviour(); });</script>
+</body>
+</html>

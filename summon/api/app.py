@@ -137,7 +137,7 @@ class InstructionStatusIn(BaseModel):
 
 # --------------------------------------------------------------------------- health
 
-@app.get("/api/health")
+@app.api_route("/api/health", methods=["GET", "HEAD"])
 async def health() -> dict[str, Any]:
     s = get_settings()
     return {"ok": True, "version": __version__, "voice": s.summon_voice, "falkordb": ping(),
@@ -590,12 +590,16 @@ if WEB.exists():
     # assets it references carry a ?v= version and can be cached.
     _NO_CACHE = {"Cache-Control": "no-cache"}
 
-    @app.get("/")
+    @app.api_route("/", methods=["GET", "HEAD"])
     async def index() -> FileResponse:
         return FileResponse(WEB / "index.html", headers=_NO_CACHE)
 
-    @app.get("/lens")
+    @app.api_route("/lens", methods=["GET", "HEAD"])
     async def lens() -> FileResponse:
         return FileResponse(WEB / "lens.html", headers=_NO_CACHE)
+
+    @app.api_route("/blog", methods=["GET", "HEAD"])
+    async def blog() -> FileResponse:
+        return FileResponse(WEB / "blog.html", headers=_NO_CACHE)
 
     app.mount("/static", StaticFiles(directory=str(WEB)), name="static")
